@@ -1,1 +1,36 @@
 
+name: build
+
+on: [push, workflow_dispatch]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Prepare project
+        run: |
+          if [ ! -f build.gradle ]; then
+            unzip -o ./*.zip -d mod
+            cd mod
+          fi
+          echo "Project prepared"
+
+      - name: Build mod
+        run: |
+          if [ ! -f build.gradle ]; then cd mod; fi
+          gradle build --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: martialarts-jar
+          path: '**/build/libs/*.jar'
+          if-no-files-found: error
+
